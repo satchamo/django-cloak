@@ -18,28 +18,30 @@ from . import SESSION_USER_KEY, can_cloak_as, SESSION_REDIRECT_KEY
 from .middleware import CloakMiddleware
 from .views import login, uncloak
 
+def cloak_middleware_factory():
+    cm = CloakMiddleware(lambda x: "foo")
+    return cm
+
 class CloakMiddlewareTest(TestCase):
-    def test_return_none_if_key_isnt_in_session(self):
+    def test_normal_case(self):
         """
-        If the special session var isn't set, the middleware should return
-        None, and the request.user object should be unchanged
+        If the special session var isn't set, the middleware shouldn't do anything
         """
-        cm = CloakMiddleware()
+        cm = cloak_middleware_factory()
         user = Mock()
         request = MagicMock(user=user)
-        self.assertEqual(None, cm.process_request(request))
+        self.assertEqual("foo", cm(request))
         self.assertEqual(user, request.user)
         self.assertFalse(user.is_cloaked)
 
-    def test_user_does_not_exist_returns_None(self):
+    def test_user_does_not_exist_does_nothing(self):
         """
-        If the user doesn't exist, then return None, and the user object
-        shouldn't be changed
+        If the user doesn't exist, then do nothing
         """
-        cm = CloakMiddleware()
+        cm = cloak_middleware_factory()
         user = Mock()
         request = Mock(session={SESSION_USER_KEY: '123'}, user=user)
-        self.assertEqual(None, cm.process_request(request))
+        self.assertEqual("foo", cm(request))
         self.assertEqual(user, request.user)
         self.assertFalse(user.is_cloaked)
 
@@ -51,11 +53,11 @@ class CloakMiddlewareTest(TestCase):
         """
         user = make(get_user_model())
         user_to_cloak_as = make(get_user_model())
-        cm = CloakMiddleware()
+        cm = cloak_middleware_factory()
         request = Mock(session={SESSION_USER_KEY: user_to_cloak_as.pk}, user=user)
 
         with patch("cloak.middleware.can_cloak_as", return_value=True):
-            self.assertEqual(None, cm.process_request(request))
+            self.assertEqual("foo", cm(request))
             self.assertEqual(request.user, user_to_cloak_as)
             self.assertTrue(request.user.is_cloaked)
 
@@ -66,11 +68,11 @@ class CloakMiddlewareTest(TestCase):
         """
         user = make(get_user_model())
         user_to_cloak_as = make(get_user_model())
-        cm = CloakMiddleware()
+        cm = cloak_middleware_factory()
         request = Mock(session={SESSION_USER_KEY: user_to_cloak_as.pk}, user=user)
 
         with patch("cloak.middleware.can_cloak_as", return_value=False):
-            self.assertEqual(None, cm.process_request(request))
+            self.assertEqual("foo", cm(request))
             self.assertEqual(request.user, user)
 
 

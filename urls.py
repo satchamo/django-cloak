@@ -1,5 +1,8 @@
 from django.http import HttpResponse
-from django.conf.urls import include, url
+try:
+    from django.conf.urls import include, url
+except ImportError as e:
+    from django.urls import include, re_path as url
 
 urlpatterns = [
     # we just need a dummy view to do something

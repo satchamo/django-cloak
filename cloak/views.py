@@ -6,7 +6,11 @@ from django.contrib.auth import get_user_model, login as django_login, REDIRECT_
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
 from django.shortcuts import get_object_or_404
-from django.utils.http import is_safe_url
+try:
+    from django.utils.http import is_safe_url
+except ImportError as e:
+    from django.utils.http import url_has_allowed_host_and_scheme as is_safe_url
+
 from . import MAX_AGE_OF_SIGNATURE_IN_SECONDS, SESSION_USER_KEY, SESSION_REDIRECT_KEY, can_cloak_as
 
 # no permissions necessary since this only works for valid signatures

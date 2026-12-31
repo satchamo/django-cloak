@@ -1,4 +1,8 @@
-from django.conf.urls import url
+try:
+    from django.conf.urls import url
+except ImportError as e:
+    from django.urls import re_path as url
+
 from .views import cloak, uncloak, login
 
 urlpatterns = [
